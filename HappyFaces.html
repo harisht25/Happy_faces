@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Faces – Shopping Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & VARIABLES ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#FF6B35;
+  --primary-dark:#e85a26;
+  --yellow:#FFD166;
+  --bg:#FAFAF8;
+  --white:#FFFFFF;
+  --dark:#1A1A2E;
+  --muted:#6B7280;
+  --border:#E5E7EB;
+  --radius:16px;
+  --shadow:0 4px 24px rgba(0,0,0,0.08);
+  --shadow-h:0 12px 40px rgba(255,107,53,0.18);
+  --display:'Playfair Display',serif;
+  --body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--dark);overflow-x:hidden}
+
+/* ===== NAVBAR ===== */
+.navbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:70px;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 16px rgba(0,0,0,0.05);
+}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-icon{font-size:26px}
+.logo-text{font-family:var(--display);font-size:22px;font-weight:900;color:var(--primary)}
+.nav-links{display:flex;gap:4px;list-style:none}
+.nav-links a{
+  text-decoration:none;color:var(--muted);
+  font-size:14px;font-weight:500;
+  padding:6px 14px;border-radius:30px;transition:all .2s;
+}
+.nav-links a:hover{background:var(--primary);color:#fff}
+.nav-icons{display:flex;gap:8px}
+.icon-btn{
+  position:relative;background:none;border:none;cursor:pointer;
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--dark);transition:all .2s;
+}
+.icon-btn:hover{background:#FFF3EE;color:var(--primary)}
+.icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.badge{
+  position:absolute;top:4px;right:4px;
+  background:var(--primary);color:#fff;
+  font-size:10px;font-weight:700;
+  width:18px;height:18px;border-radius:50%;
+  display:none;align-items:center;justify-content:center;
+}
+.badge.show{display:flex}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;overflow:hidden;
+  min-height:500px;
+  background:linear-gradient(135deg,#fff5f0 0%,#fff8e7 50%,#f0f7ff 100%);
+  display:flex;align-items:center;
+  padding:60px 80px;
+}
+.hero-content{position:relative;z-index:2;max-width:560px}
+.hero-tag{
+  display:inline-block;
+  background:var(--yellow);color:#8B5E00;
+  font-size:13px;font-weight:600;padding:6px 16px;
+  border-radius:30px;margin-bottom:20px;
+}
+.hero-title{
+  font-family:var(--display);
+  font-size:clamp(38px,5vw,62px);
+  font-weight:900;line-height:1.1;
+  margin-bottom:16px;
+}
+.hero-title span{color:var(--primary)}
+.hero-sub{font-size:16px;color:var(--muted);margin-bottom:36px;letter-spacing:1px}
+.btn-primary{
+  background:var(--primary);color:#fff;
+  border:none;padding:16px 36px;
+  font-family:var(--body);font-size:15px;font-weight:600;
+  border-radius:50px;cursor:pointer;transition:all .25s;
+  box-shadow:0 8px 24px rgba(255,107,53,0.35);
+}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,107,53,0.45)}
+.hero-shapes{position:absolute;right:0;top:0;width:50%;height:100%}
+.shape{position:absolute;border-radius:50%;animation:float 6s ease-in-out infinite}
+.s1{width:320px;height:320px;background:rgba(255,107,53,.12);top:-60px;right:-40px}
+.s2{width:200px;height:200px;background:rgba(255,209,102,.2);top:120px;right:200px;animation-delay:2s}
+.s3{width:140px;height:140px;background:rgba(96,165,250,.15);bottom:-20px;right:80px;animation-delay:4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+
+/* ===== CATEGORIES ===== */
+.categories{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:40px 40px 20px}
+.cat-card{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:var(--white);border:2px solid var(--border);
+  border-radius:var(--radius);padding:18px 26px;
+  cursor:pointer;transition:all .25s;min-width:96px;
+  font-size:13px;font-weight:600;color:var(--muted);
+}
+.cat-card:hover,.cat-card.active{border-color:var(--primary);color:var(--primary);transform:translateY(-4px);box-shadow:var(--shadow-h)}
+.cat-icon{font-size:28px}
+
+/* ===== SEARCH ===== */
+.search-wrap{display:flex;justify-content:center;padding:16px 40px 28px}
+.search-inner{
+  display:flex;align-items:center;gap:12px;
+  background:var(--white);border:2px solid var(--border);
+  border-radius:50px;padding:12px 24px;
+  width:100%;max-width:500px;transition:border-color .2s;
+}
+.search-inner:focus-within{border-color:var(--primary)}
+.search-inner svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;flex-shrink:0}
+.search-inner input{border:none;outline:none;background:transparent;font-family:var(--body);font-size:15px;width:100%;color:var(--dark)}
+
+/* ===== PRODUCTS ===== */
+.products-section{padding:0 40px 80px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.section-header h2{font-family:var(--display);font-size:30px;font-weight:700}
+.section-header p{color:var(--muted);font-size:14px}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+
+/* ===== PRODUCT CARD ===== */
+.product-card{
+  background:var(--white);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow);
+  transition:all .3s;position:relative;
+  animation:fadeUp .4s ease forwards;opacity:0;
+}
+.product-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-h)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.card-img{
+  width:100%;height:190px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:70px;
+  background:linear-gradient(135deg,#FFF5F0,#FFF8E7);
+  position:relative;
+}
+.card-badge{
+  position:absolute;top:12px;left:12px;
+  background:var(--primary);color:#fff;
+  font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:20px;text-transform:uppercase;letter-spacing:.5px;
+}
+.card-wish{
+  position:absolute;top:10px;right:10px;
+  background:rgba(255,255,255,.9);border:none;border-radius:50%;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:18px;transition:all .2s;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+.card-wish:hover{transform:scale(1.15)}
+.card-body{padding:16px}
+.card-cat{font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.card-name{font-size:15px;font-weight:600;margin-bottom:7px;line-height:1.3}
+.card-desc{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.card-price{font-size:18px;font-weight:700}
+.card-price span{font-size:12px;color:var(--muted);text-decoration:line-through;font-weight:400;margin-left:5px}
+.btn-cart{
+  background:var(--primary);color:#fff;border:none;
+  padding:8px 15px;border-radius:30px;cursor:pointer;
+  font-size:13px;font-weight:600;font-family:var(--body);transition:all .2s;
+}
+.btn-cart:hover{background:var(--primary-dark);transform:scale(1.05)}
+.btn-cart.added{background:#22C55E}
+.no-results{grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--muted)}
+.no-results .e{font-size:60px;display:block;margin-bottom:14px}
+.no-results h3{font-size:20px;font-weight:600;margin-bottom:8px}
+
+/* ===== SIDE PANEL ===== */
+.side-panel{
+  position:fixed;top:0;right:-420px;width:400px;height:100vh;
+  background:var(--white);z-index:200;
+  box-shadow:-8px 0 40px rgba(0,0,0,.12);
+  transition:right .35s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  border-left:1px solid var(--border);
+}
+.side-panel.open{right:0}
+.panel-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:24px 24px 18px;border-bottom:1px solid var(--border);
+}
+.panel-header h3{font-family:var(--display);font-size:20px}
+.panel-header button{
+  background:none;border:none;font-size:20px;cursor:pointer;
+  color:var(--muted);width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;transition:background .2s;
+}
+.panel-header button:hover{background:#F3F4F6}
+.panel-items{flex:1;overflow-y:auto;padding:12px 20px}
+.empty-msg{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+.panel-item{
+  display:flex;gap:12px;padding:12px 0;
+  border-bottom:1px solid var(--border);align-items:flex-start;
+}
+.pi-icon{font-size:34px;width:54px;height:54px;background:#FFF5F0;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pi-info{flex:1}
+.pi-cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.pi-name{font-size:14px;font-weight:600;margin:3px 0}
+.pi-price{font-size:14px;color:var(--primary);font-weight:700}
+.pi-qty{display:flex;align-items:center;gap:8px;margin-top:7px}
+.qty-btn{
+  background:var(--border);border:none;cursor:pointer;
+  width:24px;height:24px;border-radius:6px;font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;transition:background .2s;
+}
+.qty-btn:hover{background:var(--primary);color:#fff}
+.qty-val{font-size:14px;font-weight:600;min-width:20px;text-align:center}
+.pi-remove{
+  background:none;border:none;cursor:pointer;
+  color:var(--muted);font-size:18px;
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;
+}
+.pi-remove:hover{background:#FEE2E2;color:#EF4444}
+.panel-footer{padding:14px 20px 24px;border-top:1px solid var(--border)}
+.total-line{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;margin-bottom:14px}
+#cart-total{color:var(--primary);font-size:22px}
+.btn-checkout{
+  width:100%;background:var(--primary);color:#fff;border:none;
+  padding:16px;border-radius:50px;cursor:pointer;
+  font-family:var(--body);font-size:16px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all .25s;box-shadow:0 8px 24px rgba(255,107,53,.35);
+}
+.btn-checkout svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.btn-checkout:hover{background:var(--primary-dark);transform:translateY(-2px)}
+
+/* ===== OVERLAY ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150;display:none;backdrop-filter:blur(2px)}
+.overlay.show{display:block}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:32px;left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:#1A1A2E;color:#fff;
+  padding:14px 28px;border-radius:50px;
+  font-size:14px;font-weight:500;z-index:300;
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.2);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ===== MODAL ===== */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:400;display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  background:var(--white);border-radius:24px;
+  padding:48px 40px;max-width:400px;width:90%;
+  text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.2);
+  animation:popIn .4s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.modal-icon{font-size:64px;margin-bottom:16px}
+.modal h3{font-family:var(--display);font-size:28px;margin-bottom:12px}
+.modal p{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:28px}
+
+/* ===== FOOTER ===== */
+.footer{background:var(--dark);color:#fff;padding:60px 80px 0}
+.footer-inner{display:flex;gap:60px;flex-wrap:wrap;margin-bottom:40px}
+.footer-brand{max-width:240px}
+.footer-brand .logo-text{color:var(--yellow)}
+.footer-brand p{margin-top:12px;font-size:13px;color:rgba(255,255,255,.5);line-height:1.6}
+.footer-links h4{font-size:13px;font-weight:700;margin-bottom:16px;letter-spacing:.5px;text-transform:uppercase;color:var(--yellow)}
+.footer-links ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-links li{font-size:13px;color:rgba(255,255,255,.55);cursor:pointer;transition:color .2s}
+.footer-links li:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding:20px 0;font-size:12px;color:rgba(255,255,255,.35);text-align:center}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .navbar{padding:0 16px}
+  .nav-links{display:none}
+  .hero{padding:48px 24px}
+  .hero-shapes{display:none}
+  .categories{padding:24px 16px;gap:10px}
+  .cat-card{padding:14px 16px;min-width:80px}
+  .products-section{padding:0 16px 60px}
+  .search-wrap{padding:12px 16px 20px}
+  .side-panel{width:100%;right:-100%}
+  .footer{padding:40px 24px 0}
+  .footer-inner{gap:30px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="nav-logo" href="#">
+    <span class="logo-icon">😊</span>
+    <span class="logo-text">Happy Faces</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="filterCat('all')">All</a></li>
+    <li><a href="#" onclick="filterCat('shoes')">Shoes</a></li>
+    <li><a href="#" onclick="filterCat('men')">Men</a></li>
+    <li><a href="#" onclick="filterCat('women')">Women</a></li>
+    <li><a href="#" onclick="filterCat('accessories')">Accessories</a></li>
+    <li><a href="#" onclick="filterCat('books')">Books</a></li>
+    <li><a href="#" onclick="filterCat('toys')">Kids & Toys</a></li>
+  </ul>
+  <div class="nav-icons">
+    <button class="icon-btn" onclick="togglePanel('wishlist-panel')" title="Wishlist">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span class="badge" id="wish-badge">0</span>
+    </button>
+    <button class="icon-btn" onclick="togglePanel('cart-panel')" title="Cart">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="badge" id="cart-badge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-tag">New Season Arrivals 🎉</p>
+    <h1 class="hero-title">Shop Everything<br/><span>Under One Roof</span></h1>
+    <p class="hero-sub">Shoes · Fashion · Accessories · Books · Toys</p>
+    <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+  </div>
+  <div class="hero-shapes">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories" id="cat-strip">
+  <div class="cat-card active" onclick="filterCat('all')"><span class="cat-icon">🛍️</span><span>All</span></div>
+  <div class="cat-card" onclick="filterCat('shoes')"><span class="cat-icon">👟</span><span>Shoes</span></div>
+  <div class="cat-card" onclick="filterCat('men')"><span class="cat-icon">👔</span><span>Men</span></div>
+  <div class="cat-card" onclick="filterCat('women')"><span class="cat-icon">👗</span><span>Women</span></div>
+  <div class="cat-card" onclick="filterCat('accessories')"><span class="cat-icon">👜</span><span>Accessories</span></div>
+  <div class="cat-card" onclick="filterCat('books')"><span class="cat-icon">📚</span><span>Books</span></div>
+  <div class="cat-card" onclick="filterCat('toys')"><span class="cat-icon">🧸</span><span>Kids & Toys</span></div>
+</section>
+
+<!-- SEARCH -->
+<section class="search-wrap">
+  <div class="search-inner">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search-input" placeholder="Search products…" oninput="applyFilters()"/>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="section-header">
+    <h2 id="sec-title">All Products</h2>
+    <p id="sec-count"></p>
+  </div>
+  <div class="products-grid" id="grid"></div>
+</section>
+
+<!-- WISHLIST PANEL -->
+<div class="side-panel" id="wishlist-panel">
+  <div class="panel-header">
+    <h3>My Wishlist ❤️</h3>
+    <button onclick="closePanel('wishlist-panel')">✕</button>
+  </div>
+  <div class="panel-items" id="wish-items"><p class="empty-msg">Your wishlist is empty.</p></div>
+</div>
+
+<!-- CART PANEL -->
+<div class="side-panel" id="cart-panel">
+  <div class="panel-header">
+    <h3>My Cart 🛒</h3>
+    <button onclick="closePanel('cart-panel')">✕</button>
+  </div>
+  <div class="panel-items" id="cart-items"><p class="empty-msg">Your cart is empty.</p></div>
+  <div class="panel-footer" id="cart-footer" style="display:none">
+    <div class="total-line"><span>Total</span><span id="cart-total">₹0</span></div>
+    <button class="btn-checkout" onclick="checkout()">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Proceed to Checkout
+    </button>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>Order Placed!</h3>
+    <p>Thank you for shopping at <strong>Happy Faces</strong>!<br/>Your order is being processed.</p>
+    <button class="btn-primary" onclick="closeModal()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo"><span class="logo-icon">😊</span><span class="logo-text">Happy Faces</span></div>
+      <p>Your one-stop family shopping destination.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Categories</h4>
+      <ul><li>Shoes</li><li>Men's Fashion</li><li>Women's Fashion</li><li>Accessories</li><li>Books</li><li>Kids & Toys</li></ul>
+    </div>
+    <div class="footer-links">
+      <h4>Support</h4>
+      <ul><li>About Us</li><li>Contact</li><li>Returns</li><li>FAQ</li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Happy Faces Shopping Center. All rights reserved.</div>
+</footer>
+
+<script>
+// =================== PRODUCTS DATA ===================
+const PRODUCTS = [
+  // SHOES
+  {id:1,name:"Air Stride Runner",cat:"shoes",emoji:"👟",price:2499,old:3200,desc:"Lightweight mesh running shoes with memory foam insole.",badge:"Best Seller"},
+  {id:2,name:"Classic Leather Oxford",cat:"shoes",emoji:"👞",price:3999,old:5000,desc:"Premium genuine leather for sharp formal occasions.",badge:"New"},
+  {id:3,name:"Floral Slip-On",cat:"shoes",emoji:"🥿",price:1799,old:2400,desc:"Comfortable canvas slip-ons with vibrant floral prints.",badge:"Sale"},
+  {id:4,name:"Kids Velcro Sneaker",cat:"shoes",emoji:"👟",price:1299,old:1800,desc:"Easy velcro closure with cushioned sole for active kids.",badge:"Kids"},
+  {id:5,name:"Trek Pro Boot",cat:"shoes",emoji:"🥾",price:4599,old:6000,desc:"Waterproof hiking boots with anti-slip grip sole.",badge:"New"},
+  {id:6,name:"Ballet Flat",cat:"shoes",emoji:"🩰",price:1599,old:2000,desc:"Elegant satin ballet flats for everyday elegance.",badge:null},
+  // MEN
+  {id:7,name:"Slim Fit Chino",cat:"men",emoji:"👖",price:1899,old:2500,desc:"Classic stretch chino trousers in navy blue.",badge:"Best Seller"},
+  {id:8,name:"Oxford Button Shirt",cat:"men",emoji:"👔",price:1299,old:1800,desc:"Crisp cotton Oxford shirt for work and weekends.",badge:null},
+  {id:9,name:"Merino Wool Sweater",cat:"men",emoji:"🧥",price:2999,old:4000,desc:"Soft merino wool crewneck in charcoal grey.",badge:"New"},
+  {id:10,name:"Cargo Shorts",cat:"men",emoji:"🩳",price:899,old:1200,desc:"Multi-pocket cargo shorts perfect for summer.",badge:"Sale"},
+  {id:11,name:"Printed Casual Tee",cat:"men",emoji:"👕",price:499,old:799,desc:"Breathable cotton graphic tee with modern prints.",badge:null},
+  {id:12,name:"Formal Blazer",cat:"men",emoji:"🧥",price:5499,old:7000,desc:"Tailored slim-fit blazer for sharp formal looks.",badge:"Premium"},
+  // WOMEN
+  {id:13,name:"Floral Wrap Dress",cat:"women",emoji:"👗",price:2199,old:3000,desc:"Flowy midi wrap dress with vibrant floral print.",badge:"Best Seller"},
+  {id:14,name:"High-Waist Jeans",cat:"women",emoji:"👖",price:1799,old:2400,desc:"Stretch denim high-waist jeans for all body types.",badge:null},
+  {id:15,name:"Silk Blouse",cat:"women",emoji:"👚",price:2499,old:3200,desc:"Luxurious silk-satin blouse with pearl buttons.",badge:"New"},
+  {id:16,name:"Cozy Knit Cardigan",cat:"women",emoji:"🧶",price:1999,old:2800,desc:"Oversized knit cardigan in warm camel tones.",badge:"Sale"},
+  {id:17,name:"Pleated Mini Skirt",cat:"women",emoji:"🩱",price:1299,old:1700,desc:"Trendy pleated skirt in pastel pink.",badge:null},
+  {id:18,name:"Ethnic Kurti Set",cat:"women",emoji:"👘",price:1599,old:2200,desc:"Elegant cotton kurti with embroidery details.",badge:"New"},
+  // ACCESSORIES
+  {id:19,name:"Leather Tote Bag",cat:"accessories",emoji:"👜",price:3499,old:4500,desc:"Spacious genuine leather tote with gold hardware.",badge:"Best Seller"},
+  {id:20,name:"Classic Analog Watch",cat:"accessories",emoji:"⌚",price:4999,old:7000,desc:"Minimalist stainless steel watch with leather strap.",badge:"Premium"},
+  {id:21,name:"Silk Scarf",cat:"accessories",emoji:"🧣",price:999,old:1500,desc:"100% pure silk scarf with paisley pattern.",badge:"Sale"},
+  {id:22,name:"Aviator Sunglasses",cat:"accessories",emoji:"🕶️",price:1599,old:2200,desc:"UV400 polarized lenses in gold metal frame.",badge:"New"},
+  {id:23,name:"Beaded Bracelet Set",cat:"accessories",emoji:"📿",price:599,old:900,desc:"Set of 3 handcrafted beaded bracelets.",badge:null},
+  {id:24,name:"Canvas Backpack",cat:"accessories",emoji:"🎒",price:2199,old:2800,desc:"Durable 25L backpack with laptop compartment.",badge:null},
+  {id:25,name:"Panama Hat",cat:"accessories",emoji:"🎩",price:1299,old:1800,desc:"Handwoven summer hat with adjustable band.",badge:"New"},
+  // BOOKS
+  {id:26,name:"Atomic Habits",cat:"books",emoji:"📖",price:499,old:699,desc:"James Clear's guide to building powerful habits.",badge:"Best Seller"},
+  {id:27,name:"The Psychology of Money",cat:"books",emoji:"📘",price:449,old:650,desc:"Morgan Housel on wealth, greed, and happiness.",badge:"Popular"},
+  {id:28,name:"Rich Dad Poor Dad",cat:"books",emoji:"📙",price:399,old:550,desc:"Robert Kiyosaki's personal finance classic.",badge:null},
+  {id:29,name:"The Alchemist",cat:"books",emoji:"📗",price:349,old:499,desc:"Paulo Coelho's magical tale about following dreams.",badge:"Classic"},
+  {id:30,name:"Zero to One",cat:"books",emoji:"📕",price:499,old:699,desc:"Peter Thiel on startups and building the future.",badge:null},
+  {id:31,name:"Ikigai",cat:"books",emoji:"📓",price:399,old:550,desc:"Japanese secrets to a long and happy life.",badge:"New"},
+  {id:32,name:"Can't Hurt Me",cat:"books",emoji:"📒",price:549,old:750,desc:"David Goggins — master your mind and defy odds.",badge:null},
+  // TOYS & KIDS
+  {id:33,name:"LEGO City Set",cat:"toys",emoji:"🧱",price:2999,old:4000,desc:"600-piece LEGO city building set for ages 6+.",badge:"Best Seller"},
+  {id:34,name:"Stuffed Teddy Bear",cat:"toys",emoji:"🧸",price:799,old:1200,desc:"Soft and cuddly 30cm teddy bear in golden brown.",badge:null},
+  {id:35,name:"Remote Control Car",cat:"toys",emoji:"🚗",price:1499,old:2000,desc:"High-speed RC car with full directional control.",badge:"New"},
+  {id:36,name:"Wooden Puzzle Set",cat:"toys",emoji:"🧩",price:599,old:900,desc:"48-piece colorful wooden puzzle for ages 3+.",badge:null},
+  {id:37,name:"Art & Craft Kit",cat:"toys",emoji:"🎨",price:999,old:1400,desc:"Complete art kit with paints, brushes, and canvas.",badge:"Popular"},
+  {id:38,name:"Science Explorer Kit",cat:"toys",emoji:"🔬",price:1799,old:2400,desc:"30+ STEM experiments for curious young minds.",badge:"New"},
+  {id:39,name:"Barbie Dreamhouse",cat:"toys",emoji:"🏠",price:3499,old:4500,desc:"3-story dollhouse with furniture and accessories.",badge:"Best Seller"},
+  {id:40,name:"Board Game Bundle",cat:"toys",emoji:"🎲",price:1299,old:1800,desc:"5-in-1 classic board games for family fun nights.",badge:"Sale"},
+];
+
+// =================== STATE ===================
+let cart = [];      // [{id, qty}]
+let wishlist = [];  // [id, ...]
+let currentCat = 'all';
+
+const CAT_LABELS = {all:'All Products',shoes:'Shoes',men:"Men's Fashion",women:"Women's Fashion",accessories:'Accessories',books:'Books',toys:'Kids & Toys'};
+
+// =================== RENDER PRODUCTS ===================
+function renderProducts(list) {
+  const grid = document.getElementById('grid');
+  document.getElementById('sec-title').textContent = CAT_LABELS[currentCat] || 'All Products';
+  document.getElementById('sec-count').textContent = list.length + ' item' + (list.length !== 1 ? 's' : '');
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-results"><span class="e">🔍</span><h3>No products found</h3><p>Try a different search or category.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((p, i) => {
+    const inW = wishlist.includes(p.id);
+    const inC = cart.some(c => c.id === p.id);
+    const disc = p.old ? Math.round((1 - p.price/p.old)*100) : 0;
+    return `
+    <div class="product-card" style="animation-delay:${i*.05}s">
+      <div class="card-img">
+        ${p.badge ? `<span class="card-badge">${p.badge}</span>` : ''}
+        <button class="card-wish" onclick="toggleWish(${p.id})">${inW ? '❤️' : '🤍'}</button>
+        ${p.emoji}
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${p.cat}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-footer">
+          <div class="card-price">₹${p.price.toLocaleString()}${p.old ? `<span>₹${p.old.toLocaleString()}</span>` : ''}</div>
+          <button class="btn-cart ${inC ? 'added' : ''}" onclick="addToCart(${p.id})">${inC ? '✓ Added' : '+ Cart'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// =================== FILTER ===================
+function filterCat(cat) {
+  currentCat = cat;
+  document.getElementById('search-input').value = '';
+  // update active cat card
+  document.querySelectorAll('.cat-card').forEach((el, i) => {
+    const cats = ['all','shoes','men','women','accessories','books','toys'];
+    el.classList.toggle('active', cats[i] === cat);
+  });
+  applyFilters();
+  document.getElementById('products').scrollIntoView({behavior:'smooth'});
+}
+
+function applyFilters() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let list = PRODUCTS;
+  if (currentCat !== 'all') list = list.filter(p => p.cat === currentCat);
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.includes(q));
+  renderProducts(list);
+}
+
+// =================== CART ===================
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const ex = cart.find(c => c.id === id);
+  if (ex) ex.qty++;
+  else cart.push({id, qty: 1});
+  updateCartUI();
+  applyFilters();
+  showToast('🛒 "' + p.name + '" added to cart!');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartUI();
+  applyFilters();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty = Math.max(1, item.qty + delta);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const container = document.getElementById('cart-items');
+  const badge = document.getElementById('cart-badge');
+  const footer = document.getElementById('cart-footer');
+
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  badge.textContent = totalQty;
+  badge.classList.toggle('show', totalQty > 0);
+
+  if (!cart.length) {
+    container.innerHTML = '<p class="empty-msg">Your cart is empty.</p>';
+    footer.style.display = 'none';
+    return;
+  }
+
+  footer.style.display = 'block';
+  let total = 0;
+  container.innerHTML = cart.map(item => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    if (!p) return '';
+    total += p.price * item.qty;
+    return `
+    <div class="panel-item">
+      <div class="pi-icon">${p.emoji}</div>
+      <div class="pi-info">
+        <div class="pi-cat">${p.cat}</div>
+        <div class="pi-name">${p.name}</div>
+        <div class="pi-price">₹${(p.price * item.qty).toLocaleString()}</div>
+        <div class="pi-qty">
+          <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+          <span class="qty-val">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+        </div>
+      </div>
+      <button class="pi-remove" onclick="removeFromCart(${p.id})">✕</button>
+    </div>`;
+  }).join('');
+  document.getElementById('cart-total').textContent = '₹' + total.toLocaleString();
+}
+
+// =================== WISHLIST ===================
+function toggleWish(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (wishlist.includes(id)) {
+    wishlist = wishlist.filter(w => w !== id);
+    showToast('💔 Removed from wishlist');
+  } else {
+    wishlist.push(id);
+    showToast('❤️ "' + p.name + '" added to wishlist!');
+  }
+  updateWishUI();
+  applyFilters();
+}
+
+function updateWishUI() {
+  const container = document.getElementById('wish-items');
+  const badge = document.getElementById('wish-badge');
+
+  badge.textContent = wishlist.length;
+  badge.classList.toggle('show', wishlist.length > 0);
+
+  if (!wishlist.length) {
+    container.innerHTML = '<p class="empty-msg">Your wishlist is empty.</p>';
+    return;
+  }
+
+  container.innerHTML = wishlist.map(id => {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return '';
+    const inC = cart.some(c => c.id === p.id);
+    return `
+    <div class="panel-item">
+      <div class="pi-icon">${p.emoji}</div>
+      <div class="pi-info">
+        <div class="pi-cat">${p.cat}</div>
+        <div class="pi-name">${p.name}</div>
+        <div class="pi-price">₹${p.price.toLocaleString()}</div>
+        <button class="btn-cart ${inC?'added':''}" style="margin-top:8px;font-size:12px;padding:6px 14px" onclick="addToCart(${p.id})">${inC?'✓ In Cart':'+ Add to Cart'}</button>
+      </div>
+      <button class="pi-remove" onclick="toggleWish(${p.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// =================== PANELS ===================
+function togglePanel(id) {
+  const panel = document.getElementById(id);
+  const other = id === 'cart-panel' ? 'wishlist-panel' : 'cart-panel';
+  document.getElementById(other).classList.remove('open');
+  panel.classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show', panel.classList.contains('open'));
+}
+
+function closePanel(id) {
+  document.getElementById(id).classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function closeAllPanels() {
+  document.getElementById('cart-panel').classList.remove('open');
+  document.getElementById('wishlist-panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// =================== CHECKOUT ===================
+function checkout() {
+  closeAllPanels();
+  document.getElementById('modal').classList.add('show');
+  cart = [];
+  updateCartUI();
+  applyFilters();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+// =================== TOAST ===================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// =================== INIT ===================
+renderProducts(PRODUCTS);
+</script>
+</body>
+</html>
